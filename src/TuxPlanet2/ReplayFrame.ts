@@ -50,8 +50,13 @@ ReplayFrame.getFrame = function (globalState: GlobalState, sessionState: Session
 		if (endLevelCounter !== null)
 			endLevelCounter++;
 
-		if (endLevelCounter === GameFrame.END_LEVEL_NUM_FRAMES_TO_WAIT)
-			return LevelCompleteFrame.getFrame(globalState, sessionState, thisFrame, gameState.level, gameState.difficulty, frameInputHistory);
+		if (endLevelCounter === GameFrame.END_LEVEL_NUM_FRAMES_TO_WAIT) {
+			let overworldFrame = OverworldFrame.getFrame(globalState, sessionState);
+			return FadeInFrame.getFrame({
+				alpha: GameFrame.getAlphaForEndLevelFadeOut(endLevelCounter),
+				underlyingFrame: overworldFrame
+			});
+		}
 
 		return frame;
 	};
@@ -90,6 +95,18 @@ ReplayFrame.getFrame = function (globalState: GlobalState, sessionState: Session
 					continueDialogue: false,
 					debug_toggleInvulnerability: false
 				};
+
+			if (endLevelCounter !== null) {
+				let volumeAdjustment = Math.floor(100 * (GameFrame.END_LEVEL_NUM_FRAMES_TO_WAIT - endLevelCounter) / GameFrame.END_LEVEL_NUM_FRAMES_TO_WAIT);
+
+				if (volumeAdjustment > 100)
+					volumeAdjustment = 100;
+				if (volumeAdjustment < 0)
+					volumeAdjustment = 0;
+
+				soundOutput = SoftSoundOutput.getSoundOutput({ volume: volumeAdjustment, underlyingSoundOutput: soundOutput });
+				musicOutput = SoftMusicOutput.getMusicOutput({ volume: volumeAdjustment, underlyingMusicOutput: musicOutput });
+			}
 
 			let result = GameStateProcessing.processFrame(gameState, frameInput, soundOutput, musicOutput);
 			if (result.shouldEndLevel && endLevelCounter === null)

@@ -1,5 +1,5 @@
 
-let Enemy_Background_ExplodeI: { getEnemy: ({ xMibi, yMibi, displayAngleScaled, scalingFactorScaled, renderOnTop, enemyId }: { xMibi: number, yMibi: number, displayAngleScaled: number, scalingFactorScaled: number, renderOnTop: boolean, enemyId: number }) => IEnemy } = {} as any;
+let Enemy_Background_ExplodeI: { getEnemy: ({ xMibi, yMibi, displayAngleScaled, scalingFactorScaled, renderOnTop, gameImage, enemyId }: { xMibi: number, yMibi: number, displayAngleScaled: number, scalingFactorScaled: number, renderOnTop: boolean, gameImage?: GameImage, enemyId: number }) => IEnemy } = {} as any;
 
 ((function () {
 	let onCollideFunction = function () { return false; };
@@ -11,6 +11,7 @@ let Enemy_Background_ExplodeI: { getEnemy: ({ xMibi, yMibi, displayAngleScaled, 
 		scalingFactorScaled: number,
 		frameCount: number,
 		renderOnTop: boolean,
+		gameImage: GameImage,
 		enemyId: number): IEnemy {
 
 		let thisEnemyArray: IEnemy[] | null = null;
@@ -40,14 +41,14 @@ let Enemy_Background_ExplodeI: { getEnemy: ({ xMibi, yMibi, displayAngleScaled, 
 		};
 
 		let getSnapshot = function (thisObj: IEnemy) {
-			return getEnemy(xMibi, yMibi, displayAngleScaled, scalingFactorScaled, frameCount, renderOnTop, enemyId);
+			return getEnemy(xMibi, yMibi, displayAngleScaled, scalingFactorScaled, frameCount, renderOnTop, gameImage, enemyId);
 		};
 
 		let render = function (displayOutput: IDisplayOutput) {
 			let spriteNum = Math.floor(frameCount / 6);
 
 			displayOutput.drawImageRotatedClockwise(
-				GameImage.ExplodeI,
+				gameImage,
 				spriteNum * 30,
 				0,
 				30,
@@ -73,7 +74,7 @@ let Enemy_Background_ExplodeI: { getEnemy: ({ xMibi, yMibi, displayAngleScaled, 
 		};
 	};
 
-	Enemy_Background_ExplodeI.getEnemy = function ({ xMibi, yMibi, displayAngleScaled, scalingFactorScaled, renderOnTop, enemyId }: { xMibi: number, yMibi: number, displayAngleScaled: number, scalingFactorScaled: number, renderOnTop: boolean, enemyId: number }): IEnemy {
-		return getEnemy(xMibi, yMibi, displayAngleScaled, scalingFactorScaled, 0, renderOnTop, enemyId);
+	Enemy_Background_ExplodeI.getEnemy = function ({ xMibi, yMibi, displayAngleScaled, scalingFactorScaled, renderOnTop, gameImage, enemyId }: { xMibi: number, yMibi: number, displayAngleScaled: number, scalingFactorScaled: number, renderOnTop: boolean, gameImage?: GameImage, enemyId: number }): IEnemy {
+		return getEnemy(xMibi, yMibi, displayAngleScaled, scalingFactorScaled, 0, renderOnTop, gameImage !== undefined ? gameImage : GameImage.ExplodeI, enemyId);
 	};
 })());

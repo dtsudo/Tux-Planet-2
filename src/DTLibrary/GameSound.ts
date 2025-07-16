@@ -4,7 +4,8 @@ const enum GameSound {
 	Cut,
 	PlayerShoot,
 	StandardDeath,
-	EnemyShoot
+	EnemyShoot,
+	Explosion00
 }
 
 let GameSoundUtil = {
@@ -14,7 +15,8 @@ let GameSoundUtil = {
 			GameSound.Cut,
 			GameSound.PlayerShoot,
 			GameSound.StandardDeath,
-			GameSound.EnemyShoot
+			GameSound.EnemyShoot,
+			GameSound.Explosion00
 		];
 	},
 
@@ -44,6 +46,11 @@ let GameSoundUtil = {
 				return {
 					filename: "Kenney/EnemyShoot_Modified.ogg",
 					volume: 1.0
+				};
+			case GameSound.Explosion00:
+				return {
+					filename: "LittleRobotSoundFactory/Explosion_00_modified.wav",
+					volume: 0.25
 				};
 		}
 	}

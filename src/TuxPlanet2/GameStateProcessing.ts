@@ -2,6 +2,8 @@
 let GameStateProcessing = {
 	SCREEN_WIPE_MAX_COUNTDOWN: 60,
 
+	SCREEN_SHAKE_DURATION: 60,
+
 	processFrame: function (gameState: GameState, frameInput: FrameInput, soundOutput: ISoundOutput, musicOutput: IMusicOutput) {
 
 		// The tilemap should be processed before the player or enemies.
@@ -94,6 +96,13 @@ let GameStateProcessing = {
 		gameState.rngSeed = rng.getSeed();
 
 		gameState.background.processFrame();
+
+		if (gameState.screenShakeFrameCounter !== null) {
+			gameState.screenShakeFrameCounter++;
+
+			if (gameState.screenShakeFrameCounter >= GameStateProcessing.SCREEN_SHAKE_DURATION)
+				gameState.screenShakeFrameCounter = null;
+		}
 
 		gameState.frameCount++;
 

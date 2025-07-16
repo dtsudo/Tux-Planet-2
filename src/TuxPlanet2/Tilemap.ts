@@ -9,5 +9,5 @@ type Tilemap = {
 	getNewEnemies: () => { xMibi: number, yMibi: number, id: number }[],
 	processFrame: () => void,
 	renderForeground: (displayOutput: IDisplayOutput) => void,
-	renderBackground: (displayOutput: IDisplayOutput) => void
+	renderMidgroundAndBackground: (displayOutput: IDisplayOutput) => void
 }

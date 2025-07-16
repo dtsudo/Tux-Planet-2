@@ -20,6 +20,10 @@ let ByteListUtil = ((function () {
 				byteList.push(b ? 1 : 0);
 		};
 
+		let addByte = function (b: number) {
+			byteList.push(b);
+		};
+
 		let addInt = function (i: number) {
 			byteList.push(i & 0xff);
 			byteList.push((i >> 8) & 0xff);
@@ -52,6 +56,14 @@ let ByteListUtil = ((function () {
 			}
 		};
 
+		let addByteList = function (list: number[]) {
+			addInt(list.length);
+
+			for (let b of list) {
+				addByte(b);
+			}
+		};
+
 		let addIntList = function (list: number[]) {
 			addInt(list.length);
 
@@ -72,10 +84,12 @@ let ByteListUtil = ((function () {
 			toByteList,
 			addBool,
 			addNullableBool,
+			addByte,
 			addInt,
 			addNullableInt,
 			addBoolList,
 			addNullableBoolList,
+			addByteList,
 			addIntList,
 			addNullableIntList
 		};
@@ -115,6 +129,12 @@ let ByteListUtil = ((function () {
 				return null;
 
 			throw new Error("Unrecognized value");
+		};
+
+		let popByte = function (): number {
+			let b = byteList[index++];
+
+			return b;
 		};
 
 		let popInt = function (): number {
@@ -162,6 +182,18 @@ let ByteListUtil = ((function () {
 			return array;
 		};
 
+		let popByteList = function (): number[] {
+			let length = popInt();
+
+			let array = [];
+
+			for (let i = 0; i < length; i++) {
+				array.push(popByte());
+			}
+
+			return array;
+		};
+
 		let popIntList = function (): number[] {
 			let length = popInt();
 
@@ -190,10 +222,12 @@ let ByteListUtil = ((function () {
 			hasNextByte,
 			popBool,
 			popNullableBool,
+			popByte,
 			popInt,
 			popNullableInt,
 			popBoolList,
 			popNullableBoolList,
+			popByteList,
 			popIntList,
 			popNullableIntList
 		};

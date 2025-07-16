@@ -54,10 +54,22 @@ GameFrame.getFrame = function (globalState: GlobalState, sessionState: SessionSt
 
 		if (endLevelCounter === GameFrame.END_LEVEL_NUM_FRAMES_TO_WAIT) {
 
-			if (!sessionState.completedLevels.includes(gameState.level)) {
+			if (!sessionState.completedLevels.includes(gameState.level))
 				sessionState.completedLevels.push(gameState.level);
-				globalState.saveAndLoadData.saveSessionState(sessionState);
+
+			if (globalState.allowSavingReplays) {
+				let replay: Replay = ReplayUtil.generateReplayFromFrameInputHistory({
+					frameInputHistory: frameInputHistory!,
+					level: gameState.level,
+					difficulty: gameState.difficulty,
+					replayId: sessionState.replayCollection.nextReplayId++
+				});
+
+				sessionState.replayCollection.replays = sessionState.replayCollection.replays.filter(x => x.level !== replay.level || x.difficulty !== replay.difficulty);
+				sessionState.replayCollection.replays.push(replay);
 			}
+
+			globalState.saveAndLoadData.saveSessionState(sessionState);
 
 			let finalLevel: Level = LevelUtil.getFinalLevel();
 

@@ -5,21 +5,112 @@ let LevelStartFrame = ((function () {
 
 		let selectedDifficulty: Difficulty = sessionState.lastSelectedDifficulty;
 
+		let selectedStartGame = true;
+
+		let hasEasyDifficultyReplay: boolean = globalState.allowSavingReplays && sessionState.replayCollection.replays.some(replay => replay.level === level && replay.difficulty === Difficulty.Easy);
+		let hasNormalDifficultyReplay: boolean = globalState.allowSavingReplays && sessionState.replayCollection.replays.some(replay => replay.level === level && replay.difficulty === Difficulty.Normal);
+		let hasHardDifficultyReplay: boolean = globalState.allowSavingReplays && sessionState.replayCollection.replays.some(replay => replay.level === level && replay.difficulty === Difficulty.Hard);
+
 		let getNextFrame: getNextFrame = function ({ keyboardInput, mouseInput, previousKeyboardInput, previousMouseInput, displayProcessing, soundOutput, musicOutput, thisFrame }) {
 
 			if (keyboardInput.isPressed(Key.LeftArrow) && !previousKeyboardInput.isPressed(Key.LeftArrow)) {
 				switch (selectedDifficulty) {
-					case Difficulty.Easy: break;
-					case Difficulty.Normal: selectedDifficulty = Difficulty.Easy; break;
-					case Difficulty.Hard: selectedDifficulty = Difficulty.Normal; break;
+					case Difficulty.Easy:
+						break;
+					case Difficulty.Normal:
+						if (selectedStartGame) {
+							selectedDifficulty = Difficulty.Easy;
+						} else {
+							selectedDifficulty = Difficulty.Easy;
+							if (!hasEasyDifficultyReplay)
+								selectedStartGame = true;
+						}
+						break;
+					case Difficulty.Hard:
+						if (selectedStartGame) {
+							selectedDifficulty = Difficulty.Normal;
+						} else {
+							if (hasNormalDifficultyReplay)
+								selectedDifficulty = Difficulty.Normal;
+							else if (hasEasyDifficultyReplay)
+								selectedDifficulty = Difficulty.Easy;
+							else {
+								selectedDifficulty = Difficulty.Normal;
+								selectedStartGame = true;
+							}
+						}
+						break;
 				}
 			}
 
 			if (keyboardInput.isPressed(Key.RightArrow) && !previousKeyboardInput.isPressed(Key.RightArrow)) {
 				switch (selectedDifficulty) {
-					case Difficulty.Easy: selectedDifficulty = Difficulty.Normal; break;
-					case Difficulty.Normal: selectedDifficulty = Difficulty.Hard; break;
-					case Difficulty.Hard: break;
+					case Difficulty.Easy:
+						if (selectedStartGame) {
+							selectedDifficulty = Difficulty.Normal;
+						} else {
+							if (hasNormalDifficultyReplay)
+								selectedDifficulty = Difficulty.Normal;
+							else if (hasHardDifficultyReplay)
+								selectedDifficulty = Difficulty.Hard;
+							else {
+								selectedDifficulty = Difficulty.Normal;
+								selectedStartGame = true;
+							}
+						}
+						break;
+					case Difficulty.Normal:
+						if (selectedStartGame) {
+							selectedDifficulty = Difficulty.Hard;
+						} else {
+							selectedDifficulty = Difficulty.Hard;
+							if (!hasHardDifficultyReplay)
+								selectedStartGame = true;
+						}
+						break;
+					case Difficulty.Hard:
+						break;
+				}
+			}
+
+			if (keyboardInput.isPressed(Key.UpArrow) && !previousKeyboardInput.isPressed(Key.UpArrow))
+				selectedStartGame = true;
+
+			if (keyboardInput.isPressed(Key.DownArrow) && !previousKeyboardInput.isPressed(Key.DownArrow)) {
+				switch (selectedDifficulty) {
+					case Difficulty.Easy:
+						if (hasEasyDifficultyReplay) {
+							selectedStartGame = false;
+						} else if (hasNormalDifficultyReplay) {
+							selectedStartGame = false;
+							selectedDifficulty = Difficulty.Normal;
+						} else if (hasHardDifficultyReplay) {
+							selectedStartGame = false;
+							selectedDifficulty = Difficulty.Hard;
+						}
+						break;
+					case Difficulty.Normal:
+						if (hasNormalDifficultyReplay) {
+							selectedStartGame = false;
+						} else if (hasEasyDifficultyReplay) {
+							selectedStartGame = false;
+							selectedDifficulty = Difficulty.Easy;
+						} else if (hasHardDifficultyReplay) {
+							selectedStartGame = false;
+							selectedDifficulty = Difficulty.Hard;
+						}
+						break;
+					case Difficulty.Hard:
+						if (hasHardDifficultyReplay) {
+							selectedStartGame = false;
+						} else if (hasNormalDifficultyReplay) {
+							selectedStartGame = false;
+							selectedDifficulty = Difficulty.Normal;
+						} else if (hasEasyDifficultyReplay) {
+							selectedStartGame = false;
+							selectedDifficulty = Difficulty.Easy;
+						}
+						break;
 				}
 			}
 
@@ -32,8 +123,14 @@ let LevelStartFrame = ((function () {
 				sessionState.lastSelectedDifficulty = selectedDifficulty;
 				globalState.saveAndLoadData.saveSessionState(sessionState);
 
-				let gameState = GameStateUtil.getInitialGameState(level, selectedDifficulty, displayProcessing);
-				return GameFrame.getFrame(globalState, sessionState, gameState);
+				if (selectedStartGame) {
+					let gameState = GameStateUtil.getInitialGameState(level, selectedDifficulty, displayProcessing);
+					return GameFrame.getFrame(globalState, sessionState, gameState);
+				} else {
+					let replay: Replay = sessionState.replayCollection.replays.find(replay => replay.level === level && replay.difficulty === selectedDifficulty)!;
+					let frameInputHistory: FrameInputHistory = ReplayUtil.generateFrameInputHistoryFromReplay(replay);
+					return ReplayFrame.getFrame(globalState, sessionState, frameInputHistory, level, selectedDifficulty, displayProcessing);
+				}
 			}
 
 			if (keyboardInput.isPressed(Key.Esc) && !previousKeyboardInput.isPressed(Key.Esc)
@@ -69,6 +166,11 @@ let LevelStartFrame = ((function () {
 					levelName = "Icyfall Forest";
 					levelNameX = 383;
 					levelScreenshot = GameImage.Level2Screenshot;
+					break;
+				case Level.Level3:
+					levelName = "Fort Borealis";
+					levelNameX = 390;
+					levelScreenshot = GameImage.Level3Screenshot;
 					break;
 			}
 
@@ -130,6 +232,42 @@ let LevelStartFrame = ((function () {
 				28,
 				black);
 
+			if (hasEasyDifficultyReplay || hasNormalDifficultyReplay || hasHardDifficultyReplay)
+				displayOutput.drawText(
+					100,
+					100,
+					"Watch replay:",
+					GameFont.SimpleFont,
+					28,
+					black);
+
+			if (hasEasyDifficultyReplay)
+				displayOutput.drawText(
+					325,
+					100,
+					"Easy",
+					GameFont.SimpleFont,
+					28,
+					black);
+
+			if (hasNormalDifficultyReplay)
+				displayOutput.drawText(
+					457,
+					100,
+					"Normal",
+					GameFont.SimpleFont,
+					28,
+					black);
+
+			if (hasHardDifficultyReplay)
+				displayOutput.drawText(
+					625,
+					100,
+					"Hard",
+					GameFont.SimpleFont,
+					28,
+					black);
+
 			let startLevelX: number;
 
 			switch (selectedDifficulty) {
@@ -140,7 +278,7 @@ let LevelStartFrame = ((function () {
 
 			displayOutput.drawRectangle(
 				startLevelX,
-				122, 
+				122 - (selectedStartGame ? 0 : 50), 
 				120,
 				30,
 				black,

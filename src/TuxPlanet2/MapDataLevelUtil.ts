@@ -63,6 +63,16 @@ let MapDataLevelUtil = ((function () {
 		return getDisplayLayer(mapData, "Foreground", display);
 	};
 
+	let getMidgroundLayer = function (
+			mapData: MapDataLevel,
+			display: { getWidth: (image: GameImage) => number }): ({ gameImage: GameImage, imageX: number, imageY: number } | null)[][] | null {
+
+		if (mapData.layers.some(layer => layer.name === "Midground"))
+			return getDisplayLayer(mapData, "Midground", display);
+
+		return null;
+	};
+
 	let getBackgroundLayer = function (
 			mapData: MapDataLevel,
 			display: { getWidth: (image: GameImage) => number }): ({ gameImage: GameImage, imageX: number, imageY: number } | null)[][] {
@@ -135,6 +145,7 @@ let MapDataLevelUtil = ((function () {
 
 	return {
 		getForegroundLayer,
+		getMidgroundLayer,
 		getBackgroundLayer,
 		getSolidLayer,
 		getEnemyTiles

@@ -9,13 +9,14 @@ let TilemapUtil = ((function () {
 			heightInTiles: number,
 			solidLayer: (number | null)[][],
 			foregroundLayer: ({ gameImage: GameImage, imageX: number, imageY: number } | null)[][],
+			midgroundLayer: ({ gameImage: GameImage, imageX: number, imageY: number } | null)[][] | null,
 			backgroundLayer: ({ gameImage: GameImage, imageX: number, imageY: number } | null)[][],
 			remainingEnemyTiles: { x: number, y: number, id: number }[]): Tilemap {
 
 		let getSnapshot = function (thisObj: Tilemap): Tilemap {
 			let remainingEnemyTilesSnapshot = remainingEnemyTiles.map(x => ({ x: x.x, y: x.y, id: x.id }));
 
-			return getTilemap(tilemapLevelInfo, xOffsetInMibipixels, bossFrameCounter, widthInTiles, heightInTiles, solidLayer, foregroundLayer, backgroundLayer, remainingEnemyTilesSnapshot);
+			return getTilemap(tilemapLevelInfo, xOffsetInMibipixels, bossFrameCounter, widthInTiles, heightInTiles, solidLayer, foregroundLayer, midgroundLayer, backgroundLayer, remainingEnemyTilesSnapshot);
 		};
 
 		let startBoss = function (): void {
@@ -35,7 +36,7 @@ let TilemapUtil = ((function () {
 		};
 
 		let isDeadly = function (xMibi: number, yMibi: number): boolean {
-			return false;
+			return SolidLayerUtil.isDeadly(xMibi, yMibi, xOffsetInMibipixels, widthInTiles, heightInTiles, solidLayer);
 		};
 
 		let getNewEnemies = function (): { xMibi: number, yMibi: number, id: number }[] {
@@ -77,8 +78,8 @@ let TilemapUtil = ((function () {
 			TilemapRendering.renderForeground(xOffsetInMibipixels, foregroundLayer, displayOutput);
 		};
 
-		let renderBackground = function (displayOutput: IDisplayOutput): void {
-			TilemapRendering.renderBackground(xOffsetInMibipixels, backgroundLayer, bossFrameCounter, tilemapLevelInfo, displayOutput);
+		let renderMidgroundAndBackground = function (displayOutput: IDisplayOutput): void {
+			TilemapRendering.renderMidgroundAndBackground(xOffsetInMibipixels, midgroundLayer, backgroundLayer, bossFrameCounter, tilemapLevelInfo, displayOutput);
 		};
 
 		return {
@@ -91,7 +92,7 @@ let TilemapUtil = ((function () {
 			getNewEnemies,
 			processFrame,
 			renderForeground,
-			renderBackground
+			renderMidgroundAndBackground
 		};
 	};
 
@@ -99,6 +100,7 @@ let TilemapUtil = ((function () {
 		getTilemap: function (mapData: MapDataLevel, tilemapLevelInfo: TilemapLevelInfo, display: { getWidth: (image: GameImage) => number }): Tilemap {
 
 			let foregroundLayer: ({ gameImage: GameImage, imageX: number, imageY: number } | null)[][] = MapDataLevelUtil.getForegroundLayer(mapData, display);
+			let midgroundLayer: ({ gameImage: GameImage, imageX: number, imageY: number } | null)[][] | null = MapDataLevelUtil.getMidgroundLayer(mapData, display);
 			let backgroundLayer: ({ gameImage: GameImage, imageX: number, imageY: number } | null)[][] = MapDataLevelUtil.getBackgroundLayer(mapData, display);
 			let solidLayer: (number | null)[][] = MapDataLevelUtil.getSolidLayer(mapData);
 			let enemyTiles: ({ x: number, y: number, id: number })[] = MapDataLevelUtil.getEnemyTiles(mapData);
@@ -106,7 +108,7 @@ let TilemapUtil = ((function () {
 			if (!SolidLayerUtil.isValidSolidLayer(solidLayer))
 				throw new Error("Invalid solid layer");
 
-			return getTilemap(tilemapLevelInfo, 0, null, mapData.width, mapData.height, solidLayer, foregroundLayer, backgroundLayer, enemyTiles);
+			return getTilemap(tilemapLevelInfo, 0, null, mapData.width, mapData.height, solidLayer, foregroundLayer, midgroundLayer, backgroundLayer, enemyTiles);
 		}
 	};
 })());

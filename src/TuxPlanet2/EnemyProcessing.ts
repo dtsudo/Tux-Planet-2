@@ -45,6 +45,9 @@ let EnemyProcessing = {
 				if (result.shouldCreateAutoSavestate)
 					shouldCreateAutoSavestate = true;
 
+				if (result.shouldScreenShake)
+					gameState.screenShakeFrameCounter = 0;
+
 				if (result.bossHealthDisplayValue !== undefined && result.bossHealthDisplayValue !== null)
 					bossHealthDisplayValue = result.bossHealthDisplayValue;
 

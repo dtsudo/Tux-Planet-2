@@ -6,6 +6,8 @@ let CreditsFrame_Images = {
 			+ "* Benjamin K. Smith, Lanea Zimmerman (AKA Sharm), Daniel Eddeland, \n"
 			+ "   William.Thompsonj, Nushio, Adrix89 \n"
 			+ "* Crystalized Sun \n"
+			+ "* FrostC \n"
+			+ "* Jetrel \n"
 			+ "* Kelvin Shadewing \n"
 			+ "* Kenney \n"
 			+ "* KnoblePersona \n"

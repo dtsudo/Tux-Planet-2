@@ -25,6 +25,7 @@ type EnemyProcessFrameResult = {
 	musicToPlay?: GameMusic,
 	shouldScreenWipe?: boolean,
 	shouldCreateAutoSavestate?: boolean,
+	shouldScreenShake?: boolean,
 	bossHealthDisplayValue?: number | null,
 	cutscene?: ICutscene
 }
@@ -35,6 +36,7 @@ type IEnemy = {
 	getSnapshot: (thisObj: IEnemy) => IEnemy,
 	enemyId: number,
 	isBullet: boolean,
+	isInFrontOfForeground?: boolean,
 	isBackground: boolean,
 	processFrame: enemyProcessFrameFunction,
 	getHitboxes: () => Hitbox[] | null,

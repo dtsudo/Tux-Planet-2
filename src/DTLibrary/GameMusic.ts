@@ -3,8 +3,11 @@ const enum GameMusic {
 	ChiptuneLevel1,
 	ChiptuneLevel3,
 	ForestTop,
+	Level3Theme,
 	MainTheme,
-	OverworldTheme
+	OverworldTheme,
+	FortressLoop,
+	NolokTalk
 }
 
 let GameMusicUtil = {
@@ -13,8 +16,11 @@ let GameMusicUtil = {
 			GameMusic.ChiptuneLevel1,
 			GameMusic.ChiptuneLevel3,
 			GameMusic.ForestTop,
+			GameMusic.Level3Theme,
 			GameMusic.MainTheme,
-			GameMusic.OverworldTheme
+			GameMusic.OverworldTheme,
+			GameMusic.FortressLoop,
+			GameMusic.NolokTalk
 		];
 	},
 
@@ -35,6 +41,11 @@ let GameMusicUtil = {
 					filename: "SpringSpring/ForestTop.ogg",
 					volume: 0.60
 				};
+			case GameMusic.Level3Theme:
+				return {
+					filename: "ProSensory/BossSpaceBattle.ogg",
+					volume: 0.17
+				};
 			case GameMusic.MainTheme:
 				return {
 					filename: "wansti/theme.ogg",
@@ -44,6 +55,16 @@ let GameMusicUtil = {
 				return {
 					filename: "Trex0n/peace_at_last.ogg",
 					volume: 0.16
+				};
+			case GameMusic.FortressLoop:
+				return {
+					filename: "migfus20/fortress_loop.ogg",
+					volume: 0.12
+				};
+			case GameMusic.NolokTalk:
+				return {
+					filename: "migfus20/nolok_talk.ogg",
+					volume: 0.15
 				};
 		}
 	}

@@ -2,13 +2,13 @@
 let PlayerStateProcessing_Movement: { processPlayerMovement: (gameState: GameState, frameInput: FrameInput, soundOutput: ISoundOutput) => void } = ((function () {
 
 	let collidesWithTilemap = function (xMibi: number, yMibi: number, tilemap: Tilemap): boolean {
-		return tilemap.isSolid(xMibi + 7 * 3 * 1024, yMibi + 9 * 3 * 1024)
-			|| tilemap.isSolid(xMibi + 7 * 3 * 1024, yMibi + 0 * 3 * 1024)
-			|| tilemap.isSolid(xMibi + 7 * 3 * 1024, yMibi - 13 * 3 * 1024)
+		return tilemap.isSolid(xMibi + 7 * 3 * 1024, yMibi + 9 * 3 * 1024) && !tilemap.isDeadly(xMibi + 7 * 3 * 1024, yMibi + 9 * 3 * 1024)
+			|| tilemap.isSolid(xMibi + 7 * 3 * 1024, yMibi + 0 * 3 * 1024) && !tilemap.isDeadly(xMibi + 7 * 3 * 1024, yMibi + 0 * 3 * 1024)
+			|| tilemap.isSolid(xMibi + 7 * 3 * 1024, yMibi - 13 * 3 * 1024) && !tilemap.isDeadly(xMibi + 7 * 3 * 1024, yMibi - 13 * 3 * 1024)
 
-			|| tilemap.isSolid(xMibi - 7 * 3 * 1024, yMibi + 9 * 3 * 1024)
-			|| tilemap.isSolid(xMibi - 7 * 3 * 1024, yMibi + 0 * 3 * 1024)
-			|| tilemap.isSolid(xMibi - 7 * 3 * 1024, yMibi - 13 * 3 * 1024);
+			|| tilemap.isSolid(xMibi - 7 * 3 * 1024, yMibi + 9 * 3 * 1024) && !tilemap.isDeadly(xMibi - 7 * 3 * 1024, yMibi + 9 * 3 * 1024)
+			|| tilemap.isSolid(xMibi - 7 * 3 * 1024, yMibi + 0 * 3 * 1024) && !tilemap.isDeadly(xMibi - 7 * 3 * 1024, yMibi + 0 * 3 * 1024)
+			|| tilemap.isSolid(xMibi - 7 * 3 * 1024, yMibi - 13 * 3 * 1024) && !tilemap.isDeadly(xMibi - 7 * 3 * 1024, yMibi - 13 * 3 * 1024);
 	};
 
 	let processPlayerMovementHelper = function (gameState: GameState, frameInput: FrameInput): { updatedXMibi: number, updatedYMibi: number, collidedWithTilemap: boolean } {
@@ -276,6 +276,10 @@ let PlayerStateProcessing_Movement: { processPlayerMovement: (gameState: GameSta
 		} else {
 			gameState.playerState.xMibi = playerMovement.updatedXMibi;
 			gameState.playerState.yMibi = playerMovement.updatedYMibi;
+		}
+
+		if (tilemap.isDeadly(gameState.playerState.xMibi, gameState.playerState.yMibi) && !gameState.debug_isInvulnerable) {
+			gameState.playerState.isDeadFrameCount = 0;
 		}
 	};
 

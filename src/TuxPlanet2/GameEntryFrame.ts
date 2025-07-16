@@ -4,13 +4,14 @@ let GameEntryFrame = {
 
 		let versionInfo: Version = VersionInfo.getCurrentVersion();
 
-		if (versionInfo.version === "1.02")
-			SavedDataMigration_ToV1_02.migrateAllDataFromOlderVersionsToV1_02IfNeeded();
+		if (versionInfo.version === "1.03")
+			SavedDataMigration_ToV1_03.migrateAllDataFromOlderVersionsToV1_03IfNeeded();
 		else
 			throw new Error("Unrecognized version");
 
 		let globalState: GlobalState = {
 			buildType: buildType,
+			allowSavingReplays: buildType !== BuildType.Electron,
 			debugMode: debugMode,
 			saveAndLoadData: SaveAndLoadDataUtil.getSaveAndLoadData()
 		};

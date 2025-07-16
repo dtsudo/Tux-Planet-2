@@ -4,7 +4,9 @@ const enum Tileset {
 	Sign,
 	Igloo,
 	IceCave,
-	Treetops
+	Treetops,
+	Castle,
+	Rail
 }
 
 let TilesetUtil = {
@@ -24,6 +26,12 @@ let TilesetUtil = {
 		if (mapDataTileset.name === "Treetops")
 			return Tileset.Treetops;
 
+		if (mapDataTileset.name === "Castle")
+			return Tileset.Castle;
+
+		if (mapDataTileset.name === "Rail")
+			return Tileset.Rail;
+
 		throw new Error("Unrecognized tileset");
 	},
 
@@ -34,6 +42,8 @@ let TilesetUtil = {
 			case Tileset.Igloo: return GameImage.Igloo;
 			case Tileset.IceCave: return GameImage.IceCaveTiles;
 			case Tileset.Treetops: return GameImage.Treetops;
+			case Tileset.Castle: return GameImage.TsCastle;
+			case Tileset.Rail: return GameImage.Rail;
 		}
 	}
 };

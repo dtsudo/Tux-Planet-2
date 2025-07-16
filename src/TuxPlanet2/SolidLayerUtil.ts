@@ -6,7 +6,7 @@ let SolidLayerUtil = ((function () {
 		if (solidId === null)
 			return true;
 
-		return [0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24].includes(solidId);
+		return [0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26].includes(solidId);
 	};
 
 	let isValidSolidLayer = function (solidLayer: (number | null)[][]): boolean {
@@ -96,7 +96,30 @@ let SolidLayerUtil = ((function () {
 		if (solidId === 24)
 			return yMibi >= xMibi;
 
+		if (solidId === 25)
+			return yMibi <= 38 * 1024;
+
+		if (solidId === 26)
+			return yMibi >= 10 * 1024;
+
 		throw new Error("Unrecognized solidId: " + solidId);
+	};
+
+	let isDeadlyCheck = function (
+		xMibi: number,
+		yMibi: number,
+		solidId: number | null): boolean {
+
+		if (solidId === null)
+			return false;
+
+		if (solidId === 25)
+			return yMibi <= 44 * 1024;
+
+		if (solidId === 26)
+			return yMibi >= 4 * 1024;
+
+		return false;
 	};
 
 	let isSolid = function (
@@ -123,8 +146,33 @@ let SolidLayerUtil = ((function () {
 		return isSolidCheck(offsetX, offsetY, solidId);
 	};
 
+	let isDeadly = function (
+			xMibi: number,
+			yMibi: number,
+			xOffsetInMibipixels: number,
+			widthInTiles: number,
+			heightInTiles: number,
+			solidLayer: (number | null)[][]): boolean {
+
+		xMibi -= xOffsetInMibipixels;
+
+		let tileX = Math.floor((xMibi >> 10) / 48);
+		let tileY = Math.floor((yMibi >> 10) / 48);
+
+		if (tileX < 0 || tileX >= widthInTiles || tileY < 0 || tileY >= heightInTiles)
+			return false;
+
+		let solidId: number | null = solidLayer[tileX][tileY];
+
+		let offsetX = xMibi - 48 * 1024 * tileX;
+		let offsetY = yMibi - 48 * 1024 * tileY;
+
+		return isDeadlyCheck(offsetX, offsetY, solidId);
+	};
+
 	return {
 		isSolid,
+		isDeadly,
 		isValidSolidLayer
 	};
 })());

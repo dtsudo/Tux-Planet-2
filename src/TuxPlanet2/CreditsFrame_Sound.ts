@@ -5,6 +5,7 @@ let CreditsFrame_Sound = {
 		let text = "Sound effects created by: \n"
 			+ "* Basto \n"
 			+ "* Kenney \n"
+			+ "* Little Robot Sound Factory \n"
 			+ "\n"
 			+ "See the source code for more information (including licensing \n"
 			+ "details).";

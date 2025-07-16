@@ -102,6 +102,12 @@ let OverworldFrame = ((function () {
 
 					soundOutput.playSound(GameSound.Click, 100);
 
+					if (sessionState.overworldLocation.tileX !== playerTileX || sessionState.overworldLocation.tileY !== playerTileY) {
+						sessionState.overworldLocation.tileX = playerTileX;
+						sessionState.overworldLocation.tileY = playerTileY;
+						globalState.saveAndLoadData.saveSessionState(sessionState);
+					}
+				
 					return LevelStartFrame.getFrame(globalState, sessionState, playerTile.level!, thisFrame);
 				}
 			}

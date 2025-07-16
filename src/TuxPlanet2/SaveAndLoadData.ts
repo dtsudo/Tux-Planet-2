@@ -12,16 +12,20 @@ let SaveAndLoadDataUtil = {
 	getSaveAndLoadData: function (): SaveAndLoadData {
 		let savedSoundVolume: number | null = null;
 		let savedMusicVolume: number | null = null;
-		let savedSessionState: number[] | null = null;
+		let savedSessionStateWithoutReplayCollection: number[] | null = null;
+		let savedNextReplayId: number | null = null;
+		let savedReplayIds: number[] | null = null;
 
 		let saveSessionState = function (sessionState: SessionState) {
-			let serializedSessionState: number[] = SessionStateUtil.serializeSessionState(sessionState);
+			saveSessionStateWithoutReplayCollection(sessionState);
 
-			if (savedSessionState !== null) {
-				if (savedSessionState.length === serializedSessionState.length) {
+			let replayIds: number[] = sessionState.replayCollection.replays.map(replay => replay.replayId);
+
+			if (savedNextReplayId !== null && savedNextReplayId === sessionState.replayCollection.nextReplayId && savedReplayIds !== null) {
+				if (savedReplayIds.length === replayIds.length) {
 					let isEqual = true;
-					for (let i = 0; i < savedSessionState.length; i++) {
-						if (savedSessionState[i] !== serializedSessionState[i]) {
+					for (let i = 0; i < savedReplayIds.length; i++) {
+						if (savedReplayIds[i] !== replayIds[i]) {
 							isEqual = false;
 							break;
 						}
@@ -32,10 +36,37 @@ let SaveAndLoadDataUtil = {
 				}
 			}
 
-			savedSessionState = serializedSessionState;
+			savedNextReplayId = sessionState.replayCollection.nextReplayId;
+			savedReplayIds = [...replayIds];
+
+			let serializedReplayCollection: number[] = SessionStateUtil.serializeReplayCollection(sessionState);
 
 			let version = VersionInfo.getCurrentVersion();
-			FileIO.persistData(GlobalConstants.FILE_ID_FOR_SESSION_STATE, version, serializedSessionState);
+			FileIO.persistData(GlobalConstants.FILE_ID_FOR_REPLAY_COLLECTION, version, serializedReplayCollection);
+		};
+
+		let saveSessionStateWithoutReplayCollection = function (sessionState: SessionState) {
+			let serializedSessionStateWithoutReplayCollection: number[] = SessionStateUtil.serializeSessionStateWithoutReplayCollection(sessionState);
+
+			if (savedSessionStateWithoutReplayCollection !== null) {
+				if (savedSessionStateWithoutReplayCollection.length === serializedSessionStateWithoutReplayCollection.length) {
+					let isEqual = true;
+					for (let i = 0; i < savedSessionStateWithoutReplayCollection.length; i++) {
+						if (savedSessionStateWithoutReplayCollection[i] !== serializedSessionStateWithoutReplayCollection[i]) {
+							isEqual = false;
+							break;
+						}
+					}
+
+					if (isEqual)
+						return;
+				}
+			}
+
+			savedSessionStateWithoutReplayCollection = serializedSessionStateWithoutReplayCollection;
+
+			let version = VersionInfo.getCurrentVersion();
+			FileIO.persistData(GlobalConstants.FILE_ID_FOR_SESSION_STATE_WITHOUT_REPLAY_COLLECTION, version, serializedSessionStateWithoutReplayCollection);
 		};
 
 		let saveSoundAndMusicVolume = function (soundVolume: number, musicVolume: number) {
@@ -57,12 +88,17 @@ let SaveAndLoadDataUtil = {
 
 		let loadSessionState = function (sessionState: SessionState): void {
 			let version = VersionInfo.getCurrentVersion();
-			let data: number[] | null = FileIO.fetchData(GlobalConstants.FILE_ID_FOR_SESSION_STATE, version);
+			let serializedSessionStateWithoutReplayCollection: number[] | null = FileIO.fetchData(GlobalConstants.FILE_ID_FOR_SESSION_STATE_WITHOUT_REPLAY_COLLECTION, version);
 
-			if (data === null)
+			if (serializedSessionStateWithoutReplayCollection === null)
 				return;
 
-			SessionStateUtil.deserializeSessionState(data, sessionState);
+			SessionStateUtil.deserializeSessionStateWithoutReplayCollection(serializedSessionStateWithoutReplayCollection, sessionState);
+
+			let serializedReplayCollection: number[] | null = FileIO.fetchData(GlobalConstants.FILE_ID_FOR_REPLAY_COLLECTION, version);
+
+			if (serializedReplayCollection !== null)
+				SessionStateUtil.deserializeReplayCollection(serializedReplayCollection, sessionState);
 		};
 
 		let loadSoundVolume = function (): number | null {

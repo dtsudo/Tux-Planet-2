@@ -1,5 +1,5 @@
 
-let Enemy_Background_Poof: { getEnemy: ({ xMibi, yMibi, scalingFactorScaled, enemyId }: { xMibi: number, yMibi: number, scalingFactorScaled: number, enemyId: number }) => IEnemy } = {} as any;
+let Enemy_Background_Poof: { getEnemy: ({ xMibi, yMibi, scalingFactorScaled, isInFrontOfForeground, enemyId }: { xMibi: number, yMibi: number, scalingFactorScaled: number, isInFrontOfForeground?: boolean, enemyId: number }) => IEnemy } = {} as any;
 
 ((function () {
 	let onCollideFunction = function () { return false; };
@@ -9,6 +9,7 @@ let Enemy_Background_Poof: { getEnemy: ({ xMibi, yMibi, scalingFactorScaled, ene
 		yMibi: number,
 		frameCount: number,
 		scalingFactorScaled: number,
+		isInFrontOfForeground: boolean,
 		enemyId: number): IEnemy {
 
 		let thisEnemyArray: IEnemy[] | null = null;
@@ -43,7 +44,7 @@ let Enemy_Background_Poof: { getEnemy: ({ xMibi, yMibi, scalingFactorScaled, ene
 		};
 
 		let getSnapshot = function (thisObj: IEnemy) {
-			return getEnemy(xMibi, yMibi, frameCount, scalingFactorScaled, enemyId);
+			return getEnemy(xMibi, yMibi, frameCount, scalingFactorScaled, isInFrontOfForeground, enemyId);
 		};
 
 		let render = function (displayOutput: IDisplayOutput) {
@@ -65,7 +66,8 @@ let Enemy_Background_Poof: { getEnemy: ({ xMibi, yMibi, scalingFactorScaled, ene
 			getSnapshot,
 			enemyId,
 			isBullet: false,
-			isBackground: true,
+			isBackground: isInFrontOfForeground ? false : true,
+			isInFrontOfForeground: isInFrontOfForeground,
 			processFrame,
 			getHitboxes,
 			getDamageboxes,
@@ -76,7 +78,7 @@ let Enemy_Background_Poof: { getEnemy: ({ xMibi, yMibi, scalingFactorScaled, ene
 		};
 	};
 
-	Enemy_Background_Poof.getEnemy = function ({ xMibi, yMibi, scalingFactorScaled, enemyId }: { xMibi: number, yMibi: number, scalingFactorScaled: number, enemyId: number }): IEnemy {
-		return getEnemy(xMibi, yMibi, 0, scalingFactorScaled, enemyId);
+	Enemy_Background_Poof.getEnemy = function ({ xMibi, yMibi, scalingFactorScaled, isInFrontOfForeground, enemyId }: { xMibi: number, yMibi: number, scalingFactorScaled: number, isInFrontOfForeground?: boolean, enemyId: number }): IEnemy {
+		return getEnemy(xMibi, yMibi, 0, scalingFactorScaled, isInFrontOfForeground !== undefined ? isInFrontOfForeground : false, enemyId);
 	};
 })());

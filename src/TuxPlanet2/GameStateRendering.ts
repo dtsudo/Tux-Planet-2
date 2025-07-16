@@ -2,16 +2,27 @@
 let GameStateRendering = {
 	render: function (gameState: GameState, displayOutput: IDisplayOutput, renderKonqiHitbox: boolean, debug_renderDamageboxes: boolean, debug_renderHitboxes: boolean): void {
 
-		gameState.background.render(displayOutput);
+		let screenShakeDisplayOutput: IDisplayOutput;
+		if (gameState.screenShakeFrameCounter !== null) {
+			let xOffset = Math.floor(DTMath.sineScaled(gameState.screenShakeFrameCounter * 128 * 15) * (GameStateProcessing.SCREEN_SHAKE_DURATION - gameState.screenShakeFrameCounter) / (50 * GameStateProcessing.SCREEN_SHAKE_DURATION));
+			screenShakeDisplayOutput = TranslatedDisplayOutput.getTranslatedDisplayOutput(displayOutput, xOffset, 0);
+		} else {
+			screenShakeDisplayOutput = displayOutput;
+		}
 
-		gameState.tilemap.renderBackground(displayOutput);
+		gameState.background.render(screenShakeDisplayOutput);
+
+		gameState.tilemap.renderMidgroundAndBackground(screenShakeDisplayOutput);
 
 		let backgroundEnemies: IEnemy[] = [];
 		let normalEnemies: IEnemy[] = [];
 		let bulletEnemies: IEnemy[] = [];
+		let inFrontOfForegroundEnemies: IEnemy[] = [];
 
 		for (let enemy of gameState.enemies) {
-			if (enemy.isBullet)
+			if (enemy.isInFrontOfForeground === true)
+				inFrontOfForegroundEnemies.push(enemy);
+			else if (enemy.isBullet)
 				bulletEnemies.push(enemy);
 			else if (enemy.isBackground)
 				backgroundEnemies.push(enemy);
@@ -20,14 +31,14 @@ let GameStateRendering = {
 		}
 
 		for (let enemy of backgroundEnemies) {
-			enemy.render(displayOutput);
+			enemy.render(screenShakeDisplayOutput);
 		}
 
 		if (gameState.playerState.isDeadFrameCount === null) {
 			let konqiSpriteNum = Math.floor(gameState.frameCount / 24) % 6;
 
-			displayOutput.drawImageRotatedClockwise(
-				GameImage.KonqiAir,
+			screenShakeDisplayOutput.drawImageRotatedClockwise(
+				gameState.debug_isInvulnerable ? GameImage.DarkKonqi : GameImage.KonqiAir,
 				32 * konqiSpriteNum,
 				128,
 				32,
@@ -38,7 +49,7 @@ let GameStateRendering = {
 				128 * 3);
 
 			if (renderKonqiHitbox)
-				displayOutput.drawRectangle(
+				screenShakeDisplayOutput.drawRectangle(
 					(gameState.playerState.xMibi >> 10) - 2,
 					(gameState.playerState.yMibi >> 10) - 2,
 					5,
@@ -50,7 +61,7 @@ let GameStateRendering = {
 
 			let yPositionOffset = 15000 * gameState.playerState.isDeadFrameCount - 250 * gameState.playerState.isDeadFrameCount * gameState.playerState.isDeadFrameCount;
 
-			displayOutput.drawImageRotatedClockwise(
+			screenShakeDisplayOutput.drawImageRotatedClockwise(
 				GameImage.KonqiAir,
 				128 + 32 * konqiSpriteNum,
 				32,
@@ -68,7 +79,7 @@ let GameStateRendering = {
 			let imageX = (bulletSpriteNum % 3) * 8;
 			let imageY = bulletSpriteNum <= 2 ? 0 : 8;
 
-			displayOutput.drawImageRotatedClockwise(
+			screenShakeDisplayOutput.drawImageRotatedClockwise(
 				GameImage.TinyFlame,
 				imageX,
 				imageY,
@@ -81,11 +92,11 @@ let GameStateRendering = {
 		}
 
 		for (let enemy of normalEnemies) {
-			enemy.render(displayOutput);
+			enemy.render(screenShakeDisplayOutput);
 		}
 
 		for (let enemy of bulletEnemies) {
-			enemy.render(displayOutput);
+			enemy.render(screenShakeDisplayOutput);
 		}
 
 		if (debug_renderDamageboxes) {
@@ -94,7 +105,7 @@ let GameStateRendering = {
 
 				if (damageboxes !== null) {
 					for (let damagebox of damageboxes) {
-						displayOutput.drawRectangle(
+						screenShakeDisplayOutput.drawRectangle(
 							damagebox.xMibi >> 10,
 							damagebox.yMibi >> 10,
 							damagebox.widthMibi >> 10,
@@ -112,7 +123,7 @@ let GameStateRendering = {
 
 				if (hitboxes !== null) {
 					for (let hitbox of hitboxes) {
-						displayOutput.drawRectangle(
+						screenShakeDisplayOutput.drawRectangle(
 							hitbox.xMibi >> 10,
 							hitbox.yMibi >> 10,
 							hitbox.widthMibi >> 10,
@@ -124,11 +135,15 @@ let GameStateRendering = {
 			}
 		}
 
-		gameState.tilemap.renderForeground(displayOutput);
+		gameState.tilemap.renderForeground(screenShakeDisplayOutput);
+
+		for (let enemy of inFrontOfForegroundEnemies) {
+			enemy.render(screenShakeDisplayOutput);
+		}
 
 		gameState.bossHealthDisplay.render(displayOutput);
 
 		if (gameState.cutscene !== null)
-			gameState.cutscene.render(displayOutput);
+			gameState.cutscene.render(screenShakeDisplayOutput);
 	}
 };

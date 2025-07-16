@@ -12,17 +12,18 @@ let TilemapRendering = ((function () {
 		let x = 0;
 		let displayX = xOffsetInMibipixels >> 10;
 
-		while (displayX < -4800) {
+		// Render an extra tile to the left and right of the viewport to handle screenshake
+		while (displayX < -4800 - 48) {
 			x += 100;
 			displayX += 4800;
 		}
 
-		while (displayX < -480) {
+		while (displayX < -480 - 48) {
 			x += 10;
 			displayX += 480;
 		}
 
-		while (displayX < -48) {
+		while (displayX < -48 - 48) {
 			x += 1;
 			displayX += 48;
 		}
@@ -31,7 +32,7 @@ let TilemapRendering = ((function () {
 			if (x >= widthInTiles)
 				break;
 
-			if (displayX > GlobalConstants.WINDOW_WIDTH)
+			if (displayX > GlobalConstants.WINDOW_WIDTH + 48)
 				break;
 
 			for (let y = 0, displayY = 0; y < heightInTiles; y++, displayY += 48) {
@@ -64,8 +65,9 @@ let TilemapRendering = ((function () {
 		renderLayer(xOffsetInMibipixels, foregroundLayer, displayOutput);
 	};
 
-	let renderBackground = function (
+	let renderMidgroundAndBackground = function (
 			xOffsetInMibipixels: number,
+			midgroundLayer: ({ gameImage: GameImage, imageX: number, imageY: number } | null)[][] | null,
 			backgroundLayer: ({ gameImage: GameImage, imageX: number, imageY: number } | null)[][],
 			bossFrameCounter: number | null,
 			tilemapLevelInfo: TilemapLevelInfo,
@@ -73,13 +75,17 @@ let TilemapRendering = ((function () {
 
 		renderLayer(xOffsetInMibipixels, backgroundLayer, displayOutput);
 
+		if (midgroundLayer !== null)
+			renderLayer(xOffsetInMibipixels, midgroundLayer, displayOutput);
+
 		if (bossFrameCounter !== null) {
 			let alpha = tilemapLevelInfo.getDarkenBackgroundAlpha(bossFrameCounter);
 
+			// Render more to handle screenshake
 			displayOutput.drawRectangle(
+				-48,
 				0,
-				0,
-				GlobalConstants.WINDOW_WIDTH,
+				GlobalConstants.WINDOW_WIDTH + 48 + 48,
 				GlobalConstants.WINDOW_HEIGHT,
 				{ r: 0, g: 0, b: 0, alpha: alpha },
 				true);
@@ -88,6 +94,6 @@ let TilemapRendering = ((function () {
 
 	return {
 		renderForeground,
-		renderBackground
+		renderMidgroundAndBackground
 	};
 })());

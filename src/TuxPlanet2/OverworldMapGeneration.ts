@@ -51,8 +51,16 @@ let OverworldMapGeneration = {
 			foregroundTile: {
 				gameImage: GameImage.OverworldTileset_PathDirt,
 				imageX: 32,
-				imageY: 112
+				imageY: 48
 			}
+		};
+
+		overworldMap[14][5] = {
+			tileType: OverworldMapTileType.Level,
+			level: Level.Level3,
+			shouldShowLevelIcon: false,
+			backgroundTile: generateBackgroundTile(rng),
+			foregroundTile: null
 		};
 
 		for (let i = 5; i <= 8; i++) {
@@ -68,6 +76,70 @@ let OverworldMapGeneration = {
 				}
 			};
 		}
+
+		for (let i = 10; i <= 13; i++) {
+			overworldMap[i][5] = {
+				tileType: OverworldMapTileType.Path,
+				level: null,
+				shouldShowLevelIcon: null,
+				backgroundTile: generateBackgroundTile(rng),
+				foregroundTile: i < 12
+					? { gameImage: GameImage.OverworldTileset_PathDirt, imageX: 32, imageY: 48 }
+					: null
+			};
+		}
+
+		overworldMap[12][5].foregroundTile = {
+			gameImage: GameImage.OverworldTileset_PathDirt,
+			imageX: 32,
+			imageY: 112
+		};
+
+		overworldMap[13][6].foregroundTile = {
+			gameImage: GameImage.OverworldTileset_TownsSnow,
+			imageX: 240,
+			imageY: 0
+		};
+		overworldMap[13][5].foregroundTile = {
+			gameImage: GameImage.OverworldTileset_TownsSnow,
+			imageX: 240,
+			imageY: 16
+		};
+		overworldMap[13][4].foregroundTile = {
+			gameImage: GameImage.OverworldTileset_TownsSnow,
+			imageX: 240,
+			imageY: 32
+		};
+		overworldMap[14][6].foregroundTile = {
+			gameImage: GameImage.OverworldTileset_TownsSnow,
+			imageX: 256,
+			imageY: 0
+		};
+		overworldMap[14][5].foregroundTile = {
+			gameImage: GameImage.OverworldTileset_TownsSnow,
+			imageX: 256,
+			imageY: 16
+		};
+		overworldMap[14][4].foregroundTile = {
+			gameImage: GameImage.OverworldTileset_TownsSnow,
+			imageX: 256,
+			imageY: 32
+		};
+		overworldMap[15][6].foregroundTile = {
+			gameImage: GameImage.OverworldTileset_TownsSnow,
+			imageX: 272,
+			imageY: 0
+		};
+		overworldMap[15][5].foregroundTile = {
+			gameImage: GameImage.OverworldTileset_TownsSnow,
+			imageX: 272,
+			imageY: 16
+		};
+		overworldMap[15][4].foregroundTile = {
+			gameImage: GameImage.OverworldTileset_TownsSnow,
+			imageX: 272,
+			imageY: 32
+		};
 
 		return {
 			tiles: overworldMap,

@@ -12,6 +12,7 @@ type GameState = {
 	level: Level,
 	difficulty: Difficulty,
 	background: IBackground,
+	screenShakeFrameCounter: number | null,
 	debug_isInvulnerable: boolean
 }
 
@@ -53,6 +54,7 @@ let GameStateUtil = {
 			cutscene: gameState.cutscene !== null ? gameState.cutscene.getSnapshot(gameState.cutscene) : null,
 			bossHealthDisplay: gameState.bossHealthDisplay.getSnapshot(gameState.bossHealthDisplay),
 			background: gameState.background.getSnapshot(gameState.background),
+			screenShakeFrameCounter: gameState.screenShakeFrameCounter,
 			debug_isInvulnerable: gameState.debug_isInvulnerable
 		};
 	},
@@ -74,6 +76,11 @@ let GameStateUtil = {
 				enemy = Enemy_Level2.getEnemy({ enemyId: nextEnemyId++ });
 				background = Background_Ocean.getBackground();
 				tilemap = TilemapUtil.getTilemap(MapData.Level2, TilemapLevelInfo_Level2.getLevel2TilemapLevelInfo(), displayProcessing);
+				break;
+			case Level.Level3:
+				enemy = Enemy_Level3.getEnemy({ enemyId: nextEnemyId++ });
+				background = Background_Level3.getBackground();
+				tilemap = TilemapUtil.getTilemap(MapData.Level3, TilemapLevelInfo_Level3.getLevel3TilemapLevelInfo(), displayProcessing);
 				break;
 		}
 
@@ -98,6 +105,7 @@ let GameStateUtil = {
 			cutscene: null,
 			bossHealthDisplay: BossHealthDisplayUtil.getDisplay(),
 			background: background,
+			screenShakeFrameCounter: null,
 			debug_isInvulnerable: false
 		};
 	}

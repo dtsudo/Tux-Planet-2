@@ -4,7 +4,8 @@ type SessionState = {
 	overworldMapSeed: number,
 	overworldLocation: { tileX: number, tileY: number },
 	completedLevels: Level[],
-	lastSelectedDifficulty: Difficulty
+	lastSelectedDifficulty: Difficulty,
+	replayCollection: ReplayCollection
 }
 
 let SessionStateUtil = {
@@ -22,7 +23,11 @@ let SessionStateUtil = {
 			overworldMapSeed: seed,
 			overworldLocation: { tileX: level1Location.tileX, tileY: level1Location.tileY },
 			completedLevels: [],
-			lastSelectedDifficulty: Difficulty.Normal
+			lastSelectedDifficulty: Difficulty.Normal,
+			replayCollection: {
+				nextReplayId: 1,
+				replays: []
+			}
 		};
 	},
 
@@ -34,9 +39,10 @@ let SessionStateUtil = {
 		sessionState.overworldLocation = newSessionState.overworldLocation;
 		sessionState.completedLevels = newSessionState.completedLevels;
 		sessionState.lastSelectedDifficulty = newSessionState.lastSelectedDifficulty;
+		sessionState.replayCollection = newSessionState.replayCollection;
 	},
 
-	serializeSessionState: function (sessionState: SessionState): number[] {
+	serializeSessionStateWithoutReplayCollection: function (sessionState: SessionState): number[] {
 
 		let byteListBuilder = ByteListUtil.getByteListBuilder();
 
@@ -56,9 +62,13 @@ let SessionStateUtil = {
 		return returnValue;
 	},
 
-	deserializeSessionState: function (serializedSessionState: number[], sessionState: SessionState): void {
+	serializeReplayCollection: function (sessionState: SessionState): number[] {
+		return ReplayCollectionUtil.serializeReplayCollection(sessionState.replayCollection);
+	},
 
-		let byteListIterator = ByteListUtil.getByteListIterator(serializedSessionState);
+	deserializeSessionStateWithoutReplayCollection: function (serializedSessionStateWithoutReplayCollection: number[], sessionState: SessionState): void {
+
+		let byteListIterator = ByteListUtil.getByteListIterator(serializedSessionStateWithoutReplayCollection);
 
 		sessionState.hasStarted = byteListIterator.popBool();
 
@@ -73,6 +83,10 @@ let SessionStateUtil = {
 		sessionState.lastSelectedDifficulty = DifficultyUtil.getDifficultyFromDifficultyId(byteListIterator.popInt());
 
 		if (byteListIterator.hasNextByte())
-			throw new Error("Invalid serializedSessionState");
+			throw new Error("Invalid serializedSessionStateWithoutReplayCollection");
+	},
+
+	deserializeReplayCollection: function (serializedReplayCollection: number[], sessionState: SessionState): void {
+		sessionState.replayCollection = ReplayCollectionUtil.deserializeReplayCollection(serializedReplayCollection);
 	}
 };
