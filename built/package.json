@@ -1,0 +1,27 @@
+{
+  "name": "tux-planet-2",
+  "productName": "Tux Planet 2",
+  "version": "1.0.0",
+  "description": "Danmaku with save states",
+  "license": "GPL-3.0-only",
+  "author": "dtsudo",
+  "main": "main.js",
+  "build": {
+    "snap": {
+      "confinement": "strict"
+    },
+    "linux": {
+      "category": "Game",
+      "maintainer": "dtsudo",
+      "icon": "icons/"
+    }
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --linux snap"
+  },
+  "devDependencies": {
+    "electron": "^11.2.1",
+    "electron-builder": "^22.9.1"
+  }
+}

@@ -89,6 +89,7 @@ let Game = ((function () {
 			buildType = BuildType.WebStandalone;
 							
 		createHtmlElements(showFps);
+		document.body.style.backgroundColor = "#c7c2bc";
 		GameInitializer.initializeGame(canvasNode!, buildType, debugMode);
 		
 		let computeAndRenderNextFrame: () => void;

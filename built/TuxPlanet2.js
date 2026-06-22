@@ -1,3 +1,4 @@
+"use strict";
 let Game = ((function () {
     "use strict";
     let fpsNode = null;
@@ -65,6 +66,7 @@ let Game = ((function () {
         else
             buildType = 0 /* BuildType.WebStandalone */;
         createHtmlElements(showFps);
+        document.body.style.backgroundColor = "#c7c2bc";
         GameInitializer.initializeGame(canvasNode, buildType, debugMode);
         let computeAndRenderNextFrame;
         let fps = 60;
